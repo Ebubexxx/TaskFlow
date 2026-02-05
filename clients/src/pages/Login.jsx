@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import RightImg from '../assets/undraw_scrum-board_7bgh.svg'
-import { CircleUserRound, Lock } from 'lucide-react';
-import axios from 'axios';
+import { Link } from 'react-router-dom'
+import { CircleUserRound, Lock } from 'lucide-react'
+import axios from 'axios'
 
 const Illustration = () => (
     <svg
@@ -19,25 +19,25 @@ function Login() {
     const [password, setPassword] = useState('');
 
     const handleSubmit = async (e) => {
-    e.preventDefault(); // So it will not reload, or at least i hope so
+        e.preventDefault(); // So it will not reload, or at least i hope so
 
-    try {
-      const response = await axios.post('http://localhost:5000/api/login', {
-        email: email,
-        password: password
-      });
+        try {
+            const response = await axios.post('http://localhost:5000/api/login', {
+                email: email,
+                password: password
+            });
 
-      console.log('Login successful:', response.data);
-      
-    } catch (error) {
-      console.error('Login failed:', error.response?.data || error.message);
-    }
-  };
+            console.log('Login successful:', response.data);
+
+        } catch (error) {
+            console.error('Login failed:', error.response?.data || error.message);
+        }
+    };
 
     return (
-        <div className='grid grid-cols-4 font-roboto'>
-            <div className='col-span-2'>
-                <div className='bg-white pl-15 pr-5 py-10'>
+        <div className='grid lg:grid-cols-4 font-roboto'>
+            <div className='col-span-2 centered-flex'>
+                <div className='bg-white lg:pl-15 lg:pr-5 px-10 py-10'>
                     <h2 className="text-2xl mb-15 font-bold text-[#3751FE]">TaskFlow</h2>
 
                     <p className="text-3xl font-bold text-[#3751FE] leading-relaxed mb-5">A simple project and task management platform.</p>
@@ -57,7 +57,7 @@ function Login() {
                                 placeholder='Email'
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="pl-10 pr-4 py-2 w-full focus:outline-blue-500"
+                                className="border border-gray-300 pl-10 pr-4 py-5 lg:py-2 w-full focus:outline-blue-500"
                             />
                         </div>
 
@@ -72,19 +72,28 @@ function Login() {
                                 placeholder='Password'
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="pl-10 px-4 py-2 w-full focus:outline-blue-500"
+                                className="border border-gray-300 pl-10 px-4 py-5 lg:py-2 w-full focus:outline-blue-500"
                             />
                         </div>
 
-                        <div className='flex justify-between text-sm text-black/60 mb-10 mt-3'>
-                            <p className='ml-10'>Remember Me</p>
+                        <div className='flex justify-between text-sm text-black/60 mb-15 mt-3'>
+                            <p className='lg:ml-10'>Remember Me</p>
                             <p >Forgot Password?</p>
                         </div>
 
                         {/* Submit Button */}
-                        <button type={"submit"} className="bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
-                            Login
-                        </button>
+                        <div className='flex items-center gap-5'>
+                            <button type="submit" className="w-32 bg-blue-600 shadow-sm text-white py-2 hover:bg-blue-700 transition">
+                                Login
+                            </button>
+
+                            <Link to="/register">
+                                <button className="w-32 text-blue-600 border border-blue-600 py-2 hover:bg-blue-100 transition ease-in">
+                                    Sign Up
+                                </button>
+                            </Link>
+                        </div>
+
                     </form>
                 </div>
             </div>
