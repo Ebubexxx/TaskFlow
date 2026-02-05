@@ -20,19 +20,32 @@ function Login() {
     const [password, setPassword] = useState('');
 
     const handleSubmit = async (e) => {
-        e.preventDefault(); // So it will not reload, or at least i hope so
+        e.preventDefault();   // So it will not reload, or at least i hope so
 
         try {
-            const response = await axios.post('http://localhost:5000/api/login', {
-                fullname: fName,
-                email: email,
-                password: password
+            const response = await fetch('http://localhost:5000/api/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                
+                body: JSON.stringify({
+                    fName: fName,
+                    email: email,
+                    password: password
+                }),
             });
 
-            console.log('Login successful:', response.data);
+            const data = await response.json();
 
+            if (response.ok) {
+                console.log("Success:", data);
+                // Redirect to login or show success message
+            } else {
+                console.error("Error:", data.message);
+            }
         } catch (error) {
-            console.error('Login failed:', error.response?.data || error.message);
+            console.error("Network Error:", error);
         }
     };
 
@@ -100,15 +113,15 @@ function Login() {
 
                         {/* Submit Button */}
                         <div className='flex items-center gap-5'>
-                            <button type="submit" className="w-32 bg-blue-600 shadow-sm text-white py-2 hover:bg-blue-700 transition">
-                                Login
-                            </button>
-
-                            <Link to="/register">
-                                <button className="w-32 text-blue-600 border border-blue-600 py-2 hover:bg-blue-100 transition ease-in">
-                                    Sign Up
+                            <Link to="/">
+                                <button className="w-32 bg-blue-600 shadow-sm text-white py-2 hover:bg-blue-700 transition">
+                                    Login
                                 </button>
                             </Link>
+
+                            <button type="submit" className="w-32 text-blue-600 border border-blue-600 py-2 hover:bg-blue-100 transition ease-in">
+                                Sign Up
+                            </button>
                         </div>
 
                     </form>
