@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import RightImg from '../assets/undraw_scrum-board_7bgh.svg'
 import { CircleUserRound, Lock } from 'lucide-react';
 import axios from 'axios';
@@ -15,6 +15,25 @@ const Illustration = () => (
 )
 
 function Login() {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+
+    const handleSubmit = async (e) => {
+    e.preventDefault(); // So it will not reload, or at least i hope so
+
+    try {
+      const response = await axios.post('http://localhost:5000/api/login', {
+        email: email,
+        password: password
+      });
+
+      console.log('Login successful:', response.data);
+      
+    } catch (error) {
+      console.error('Login failed:', error.response?.data || error.message);
+    }
+  };
+
     return (
         <div className='grid grid-cols-4 font-roboto'>
             <div className='col-span-2'>
@@ -25,7 +44,7 @@ function Login() {
 
                     <p className='text-sm text-black/60 mb-10'>Welcome back! Please login to your account</p>
 
-                    <form className='flex flex-col gap-4' action="" method="post">
+                    <form className='flex flex-col gap-4' action="" method="post" onSubmit={handleSubmit}>
 
                         {/* Email Input Group */}
                         <div className="relative flex items-center">
@@ -36,6 +55,8 @@ function Login() {
                                 type="text"
                                 name='email'
                                 placeholder='Email'
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
                                 className="pl-10 pr-4 py-2 w-full focus:outline-blue-500"
                             />
                         </div>
@@ -49,26 +70,28 @@ function Login() {
                                 type="password"
                                 name='password'
                                 placeholder='Password'
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
                                 className="pl-10 px-4 py-2 w-full focus:outline-blue-500"
                             />
                         </div>
 
                         <div className='flex justify-between text-sm text-black/60 mb-10 mt-3'>
-                        <p className='ml-10'>Remember Me</p>
-                        <p >Forgot Password?</p>
+                            <p className='ml-10'>Remember Me</p>
+                            <p >Forgot Password?</p>
                         </div>
 
                         {/* Submit Button */}
-                        <button type="submit" className="bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                        <button type={"submit"} className="bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
                             Login
                         </button>
                     </form>
                 </div>
             </div>
 
-            <div className='col-span-2 bg-[#E5E5E5]/41 h-screen flex flex-col'>
+            <div className='col-span-2 bg-[#E5E5E5]/41 h-screen flex-col hidden lg:flex'>
 
-            {/*Navbar ARea */}
+                {/*Navbar ARea */}
                 <div className='w-full'>
                     <ul className='flex justify-between items-center px-20 py-10 font-semibold text-gray-500'>
                         <li className='cursor-pointer underline underline-offset-8 decoration-blue-700 decoration-2'>Home</li>
