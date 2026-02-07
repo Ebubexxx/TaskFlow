@@ -25,9 +25,27 @@ const db = new pg.Client({
 
 db.connect();
 
+// Middleware to verify the JWT token
+const authenticateToken = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1]; // Extract from "Bearer <token>"
+
+  if (!token) {
+    return res.status(401).json({ message: "No token, authorization denied" });
+  }
+
+  try {
+    const verified = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = verified; // This passes { id, email, role } to the next function
+    next(); 
+  } catch (err) {
+    res.status(403).json({ message: "Token is not valid or expired" });
+  }
+};
+
 app.post('/api/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, rememberMe } = req.body;
 
     const result = await db.query("SELECT * FROM users WHERE email = $1", [email]);
 
@@ -43,10 +61,12 @@ app.post('/api/login', async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
+    const expiration = rememberMe ? '7d' : '10h';
+
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: expiration }
     )
 
     res.json(
@@ -67,18 +87,48 @@ app.post('/api/login', async (req, res) => {
 });
 
 app.post('/api/register', async (req, res) => {
-  const { fName, email, password } = req.body;
+  try {
+    const { fName, email, password } = req.body;
 
-  const hashedPassword = await bcrypt.hash(password, saltRounds);
+    const checkUser = await db.query("SELECT * FROM users WHERE email = $1", [email]);
 
-  const result = await db.query(
-    "INSERT INTO users (full_name, email, password) VALUES ($1, $2, $3) RETURNING *",
-    [fName, email, hashedPassword]
-  );
+    if (checkUser.rows.length > 0) {
+      return res.status(400).json({ message: "User already exists" });
+    }
 
-  res.status(201).json({ message: "User registered successfully", user: result.rows[0] });
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+    const result = await db.query(
+      "INSERT INTO users (full_name, email, password) VALUES ($1, $2, $3) RETURNING *",
+      [fName, email, hashedPassword]
+    );
+
+    res.status(201).json({ message: "User registered successfully", user: result.rows[0] });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error during registration" });
+  }
 });
 
+// Add 'authenticateToken' here!
+app.get('/api/user/profile', authenticateToken, async (req, res) => {
+  try {
+    // Now req.user.id will actually exist because the middleware put it there
+    const user = await db.query(
+      "SELECT full_name, email, role FROM users WHERE id = $1",
+      [req.user.id]
+    );
+
+    if (user.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json(user.rows[0]); 
+  } catch (err) {
+    console.error(err); // Good practice to log the actual error in the console
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 
 app.listen(port, () => console.log(`Server running on port ${port}`));
