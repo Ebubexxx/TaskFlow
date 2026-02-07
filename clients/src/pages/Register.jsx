@@ -53,7 +53,7 @@ function Login() {
 
                 // Redirect user after a short delay
                 setTimeout(() => {
-                    navigate("/dashboard");
+                    navigate("/");
                 }, 1500);
             } else {
                 // Handle 409, 400, 500 etc.

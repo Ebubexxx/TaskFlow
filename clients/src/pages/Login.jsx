@@ -41,10 +41,9 @@ function Login() {
             if (response.status === 200) {
                 setIsError(false);
                 setMessage(data.message);
-                // Tip: You might want to save data.token to localStorage here
-                // --- SAVE TOKEN HERE ---
+                // Saving token in localstorage
                 localStorage.setItem('token', data.token);
-                // Optional: Save user info too
+                //Saving user info too
                 localStorage.setItem('user', JSON.stringify(data.user));
                 
                 console.log('Token saved to localStorage');
@@ -57,12 +56,9 @@ function Login() {
 
         } catch (error) {
             setIsError(true);
-            // 4. Axios catches 4xx and 5xx errors in the catch block
             if (error.response) {
-                // The server responded with a status code outside of 2xx
                 setMessage(error.response.data.message || "Invalid credentials");
             } else {
-                // The server is down or there is a network error
                 setMessage("Cannot connect to server.");
             }
             console.error('Login failed:', error.response?.data || error.message);
