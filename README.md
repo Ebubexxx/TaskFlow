@@ -59,4 +59,7 @@ Database: PostgreSQL (Managed via pgAdmin)
 
 Styling: CSS3 / [Tailwind]
 
+<img width="928" height="402" alt="image" src="https://github.com/user-attachments/assets/664ae17d-3055-4644-8c7e-8ac6564ed5c3" />
+
+
 Version Control: Git & GitHub
